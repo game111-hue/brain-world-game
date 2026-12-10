@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRAIN WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b1e;color:white;font-family:Arial,sans-serif}
+button{color:white;border:0;cursor:pointer;font-weight:bold}
+header{text-align:center;padding:20px 10px}
+.logo{font-size:58px;filter:drop-shadow(0 0 18px #43cfff)}
+h1{color:#76e5ff;letter-spacing:3px;text-shadow:0 0 15px #268dff}
+.tag{font-size:11px;letter-spacing:4px;color:#c1a5ff}
+main{max-width:680px;margin:auto;padding:12px}
+.screen{display:none}
+.screen.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hero,.panel{background:linear-gradient(145deg,#1a2d59,#11172f);border:1px solid #4565a7;border-radius:22px;padding:20px;text-align:center;box-shadow:0 0 24px #142d60;margin-bottom:15px}
+.hero{overflow:hidden;background:radial-gradient(circle at top,#294b8a,#11172f 75%)}
+.brain{font-size:75px;filter:drop-shadow(0 0 18px #65dfff)}
+.muted{color:#aabce0;font-size:13px}
+.stats{display:flex;gap:8px;margin:16px 0}
+.stat{flex:1;background:#25375f;border:1px solid #455e93;border-radius:13px;padding:11px 3px;font-size:11px}
+.stat strong{display:block;color:#7be9ff;font-size:22px;margin:5px}
+.section{color:#a8caff;margin:22px 3px 12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.game{min-height:145px;text-align:left;padding:14px;border-radius:17px;background:linear-gradient(145deg,#203b70,#131a38);border:1px solid #45619d}
+.game .ico{font-size:35px}
+.game h3{margin:8px 0 5px;font-size:16px}
+.game small{color:#b3c2e5}
+.bar,.timerbar{height:7px;background:#303e63;border-radius:10px;overflow:hidden;margin:10px 0}
+.fill{height:100%;background:linear-gradient(90deg,#32e0ff,#a14cff)}
+.btn{width:100%;padding:15px;margin:6px 0;border-radius:12px;background:linear-gradient(100deg,#247dff,#8d48ed);font-size:15px}
+.back{background:#303d60}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+.level{padding:15px 2px;border-radius:12px;background:#253960;border:1px solid #536a9d}
+.level.done{background:#116b71}
+.level.lock{opacity:.35}
+.topstats{display:flex;gap:6px}
+.topstats .stat{font-size:10px}
+.topstats strong{font-size:19px}
+#timerfill{height:100%;width:100%;background:linear-gradient(90deg,#39e4bd,#37b5ff);transition:width .5s}
+.question{font-size:22px;white-space:pre-line;line-height:1.4;margin:22px 0;min-height:55px}
+.answer{width:100%;padding:14px;margin:6px 0;border-radius:12px;background:#253a67;border:1px solid #536da4;font-size:16px}
+.answer.correct{background:#126d58}
+.answer.wrong{background:#79354c}
+.answer:disabled{opacity:.9}
+.message{min-height:28px;color:#76e9ce;font-weight:bold}
+.flashbox{padding:20px;background:#0d2045;border:1px solid #3989c7;border-radius:15px;margin:15px 0}
+.flashword{font-size:30px;line-height:1.8;color:#7ceaff}
+.big{font-size:48px}
+footer{text-align:center;color:#7184ad;padding:20px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🧠</div>
+<h1>BRAIN WORLD</h1>
+<div class="tag">THINK BEYOND LIMITS</div>
+</header>
+<main>
+
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="brain">🧠</div>
+  <h2>WELCOME, BRAIN MASTER!</h2>
+  <p class="muted">Challenge your mind. Unlock your potential.</p>
+  <div class="stats">
+   <div class="stat">🏆<strong id="total">0</strong>POINTS</div>
+   <div class="stat">🎮<strong>6</strong>GAMES</div>
+   <div class="stat">⭐<strong>30</strong>LEVELS</div>
+  </div>
+ </div>
+ <div class="section">⚡ CHOOSE YOUR CHALLENGE</div>
+ <div class="grid" id="gamegrid"></div>
+ <footer>BRAIN WORLD • VERSION 3.0</footer>
+</section>
+
+<section id="levels" class="screen">
+ <button class="btn back" onclick="home()">← MAIN MENU</button>
+ <div class="panel">
+  <div class="big" id="levelicon"></div>
+  <h2 id="leveltitle"></h2>
+  <p class="muted">Choose your level</p>
+  <div class="levels" id="levelgrid"></div>
+  <p class="muted" id="levelnote"></p>
+ </div>
+</section>
+
+<section id="play" class="screen">
+ <div class="topstats">
+  <div class="stat">LEVEL<strong id="lev">1</strong></div>
+  <div class="stat">QUESTION<strong id="qnum">1/5</strong></div>
+  <div class="stat">TIME<strong id="time">25</strong></div>
+  <div class="stat">SCORE<strong id="points">0</strong></div>
+ </div>
+ <div class="timerbar"><div id="timerfill"></div></div>
+ <div class="panel">
+  <div class="big" id="gameicon"></div>
+  <h2 id="playtitle"></h2>
+  <p class="muted" id="instruction"></p>
+  <div id="flasharea"></div>
+  <div class="question" id="question"></div>
+  <div id="answers"></div>
+  <div class="message" id="message"></div>
+ </div>
+ <button class="btn back" onclick="levels()">← EXIT TO LEVELS</button>
+</section>
+
+<section id="result" class="screen">
+ <div class="panel">
+  <div class="big" id="resulticon">🏆</div>
+  <h2 id="resulttitle"></h2>
+  <div class="big" id="resultstars"></div>
+  <h1 id="resultpoints"></h1>
+  <p class="muted">POINTS EARNED</p>
+  <p id="resulttext"></p>
+  <button class="btn" id="nextbtn" onclick="next()">NEXT LEVEL →</button>
+  <button class="btn back" onclick="levels()">LEVEL SELECT</button>
+  <button class="btn back" onclick="home()">MAIN MENU</button>
+ </div>
+</section>
+</main>
+
+<script>
+const games=[
+{name:"Brain Quiz",icon:"🧠",desc:"Test your knowledge",type:"quiz"},
+{name:"Memory Flash",icon:"⚡",desc:"Train your memory",type:"memory"},
+{name:"Number Trail",icon:"🔢",desc:"Find number patterns",type:"number"},
+{name:"Word Scramble",icon:"🔤",desc:"Unscramble words",type:"word"},
+{name:"Odd One Out",icon:"👀",desc:"Spot the difference",type:"odd"},
+{name:"Quick Maths",icon:"➗",desc:"Think fast and calculate",type:"math"}
+];
+
+const quiz=[
+["Which planet is called the Red Planet?",["Earth","Mars","Venus","Jupiter"],1],
+["How many sides has a hexagon?",["5","6","7","8"],1],
+["What is the largest ocean?",["Atlantic","Indian","Pacific","Arctic"],2],
+["Which animal is fastest on land?",["Lion","Cheetah","Horse","Tiger"],1],
+["What is the capital of Japan?",["Seoul","Tokyo","Beijing","Bangkok"],1],
+["Which planet is closest to the Sun?",["Venus","Mercury","Mars","Earth"],1],
+["How many days are in a leap year?",["364","365","366","367"],2],
+["Which is the largest mammal?",["Elephant","Blue whale","Giraffe","Shark"],1],
+["What is H2O?",["Salt","Water","Oxygen","Sugar"],1],
+["How many colours are in a rainbow?",["5","6","7","8"],2],
+["Where are the pyramids of Giza?",["India","Egypt","China","Greece"],1],
+["What is the smallest prime number?",["0","1","2","3"],2],
+["Which organ pumps blood?",["Lungs","Brain","Heart","Liver"],2],
+["Which gas do plants absorb?",["Oxygen","Carbon dioxide","Helium","Hydrogen"],1],
+["How many continents are there?",["5","6","7","8"],2],
+["Which instrument has keys?",["Guitar","Piano","Drum","Flute"],1],
+["Water freezes at how many Celsius degrees?",["0","10","32","100"],0],
+["Which bird can mimic sounds?",["Eagle","Parrot","Owl","Penguin"],1],
+["What is the capital of France?",["Rome","Paris","Madrid","Berlin"],1],
+["Which shape has three sides?",["Square","Circle","Triangle","Pentagon"],2],
+["Which planet has famous rings?",["Mars","Saturn","Mercury","Earth"],1],
+["How many legs does a spider have?",["6","8","10","12"],1],
+["Which is renewable energy?",["Coal","Oil","Solar","Gas"],2],
+["Which language is spoken in Brazil?",["Spanish","Portuguese","French","Italian"],1],
+["What is the largest land animal?",["Rhino","Elephant","Hippo","Giraffe"],1]
+];
+
+const words=["APPLE","SCHOOL","BRAIN","PLANET","FLOWER","ORANGE","GARDEN","POCKET","FRIEND","CASTLE","MARKET","WINTER","PUZZLE","SILVER","BRIDGE","MONKEY","THUNDER","PICTURE","RAINBOW","LIBRARY","JOURNEY","DIAMOND","ELEPHANT","NOTEBOOK","MOUNTAIN"];
+
+const odd=[
+[["Apple","Mango","Banana","Carrot"],3],[["Dog","Cat","Lion","Eagle"],3],
+[["Circle","Square","Triangle","Blue"],3],[["Monday","Friday","January","Sunday"],2],
+[["2","4","8","9"],3],[["Rose","Tulip","Lily","Potato"],3],
+[["Bus","Car","Train","Table"],3],[["Red","Green","Blue","Bread"],3],
+[["Shark","Whale","Dolphin","Tiger"],3],[["Pencil","Pen","Eraser","Spoon"],3],
+[["January","March","June","Tuesday"],3],[["Gold","Silver","Copper","Wood"],3],
+[["Violin","Guitar","Piano","Football"],3],[["Eagle","Owl","Parrot","Rabbit"],3],
+[["Square","Rectangle","Triangle","Apple"],3],[["Milk","Water","Juice","Stone"],3],
+[["Earth","Mars","Venus","Moon"],3],[["Doctor","Teacher","Pilot","Banana"],3],
+[["Cricket","Tennis","Football","Carrot"],3],[["Asia","Africa","Europe","Amazon"],3],
+[["1","4","9","12"],3],[["Winter","Summer","Autumn","Wednesday"],3],
+[["Keyboard","Mouse","Monitor","Banana"],3],[["Coconut","Mango","Papaya","Car"],3],
+[["Oxygen","Nitrogen","Helium","Sand"],3]
+];
+
+const memory=[
+["BLUE","STAR","TREE"],["7","2","9","4"],["CAT","DOG","BIRD"],["RED","GREEN","YELLOW"],["3","8","1","6","5"],
+["MOON","RIVER","CLOUD"],["5","1","8","2","7"],["BOOK","LAMP","CHAIR"],["GOLD","SILVER","BRONZE"],["4","9","2","6","1"],
+["TIGER","EAGLE","FISH"],["SUN","RAIN","WIND"],["8","3","6","1","9"],["PINK","BLACK","WHITE"],["PEN","BAG","DESK"],
+["2","7","4","9","5"],["STAR","MOON","PLANET"],["RED","BLUE","GREEN"],["6","1","8","3","7"],["LION","BEAR","WOLF"],
+["CLOUD","RAIN","SNOW"],["9","2","5","1","4"],["GOLD","IRON","COPPER"],["TREE","LEAF","ROOT"],["3","7","1","8","2"]
+];
+
+let progress=JSON.parse(localStorage.getItem("bw3Progress")||"{}");
+let total=Number(localStorage.getItem("bw3Total")||0);
+let gi=0,li=0,qi=0,correct=0,earned=0,remaining=25;
+let timer=null,flashTimer=null,locked=false,current=null;
+
+function save(){
+ localStorage.setItem("bw3Progress",JSON.stringify(progress));
+ localStorage.setItem("bw3Total",total);
+ document.getElementById("total").textContent=total;
+}
+function stop(){clearInterval(timer);clearTimeout(flashTimer)}
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+function home(){stop();show("home");drawGames()}
+function drawGames(){
+ let box=document.getElementById("gamegrid");box.innerHTML="";
+ games.forEach((g,i)=>{
+  let done=Math.min(5,Math.max(0,(progress[i]||1)-1));
+  let b=document.createElement("button");b.className="game";
+  b.innerHTML=`<div class="ico">${g.icon}</div><h3>${g.name}</h3><small>${g.desc}</small><div class="bar"><div class="fill" style="width:${done*20}%"></div></div><small>${done}/5 LEVELS COMPLETE</small>`;
+  b.onclick=()=>openLevels(i);box.appendChild(b);
+ });
+ save();
+}
+function openLevels(i){gi=i;show("levels");drawLevels()}
+function levels(){stop();show("levels");drawLevels()}
+function drawLevels(){
+ let unlocked=Math.min(5,progress[gi]||1);
+ let done=Math.max(0,unlocked-1);
+ document.getElementById("levelicon").textContent=games[gi].icon;
+ document.getElementById("leveltitle").textContent=games[gi].name;
+ let box=document.getElementById("levelgrid");box.innerHTML="";
+ for(let i=0;i<5;i++){
+  let b=document.createElement("button");
+  b.className="level "+(i<done?"done":i<unlocked?"":"lock");
+  b.textContent=i<done?"⭐ "+(i+1):i<unlocked?"🔓 "+(i+1):"🔒 "+(i+1);
+  b.disabled=i>=unlocked;
+  b.onclick=()=>start(i);box.appendChild(b);
+ }
+ document.getElementById("levelnote").textContent=done+" of 5 levels completed • "+unlocked+" unlocked";
+}
+function shuffle(a){
+ let b=a.slice();
+ for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+ return b;
+}
+function makeOptions(answer,others){
+ let a=shuffle([String(answer),...others.map(String).filter(x=>String(x)!==String(answer))]).slice(0,4);
+ if(!a.includes(String(answer)))a[0]=String(answer);
+ a=shuffle(a);return [a,a.indexOf(String(answer))];
+}
+function makeQuestion(){
+ let type=games[gi].type,n=li*5+qi;
+ if(type==="quiz"){
+  let q=quiz[n];return {text:q[0],opts:q[1],correct:q[2]};
+ }
+ if(type==="word"){
+  let word=words[n],scr=shuffle(word.split("")).join("");
+  while(scr===word)scr=shuffle(word.split("")).join("");
+  let o=makeOptions(word,shuffle(words.filter(w=>w!==word)).slice(0,3));
+  return {text:"UNSCRAMBLE THIS WORD:\n\n"+scr,opts:o[0],correct:o[1]};
+ }
+ if(type==="odd"){
+  let q=odd[n];return {text:"Which one does NOT belong?",opts:q[0],correct:q[1]};
+ }
+ if(type==="memory"){
+  let list=memory[n],pos=(n*3+1)%list.length;
+  let opts=shuffle([list[pos],...shuffle(list.filter((x,i)=>i!==pos)).slice(0,3)]);
+  return {text:"Which item was in position "+(pos+1)+"?",opts,correct:opts.indexOf(list[pos]),memorize:list};
+ }
+ if(type==="number"){
+  let a,b,seq,ans;
+  switch(n%5){
+   case 0:a=li+2;b=2;seq=[a,a+b,a+2*b,a+3*b];ans=a+4*b;break;
+   case 1:a=li+2;seq=[a,a*2,a*3,a*4];ans=a*5;break;
+   case 2:a=li+1;seq=[a*a,(a+1)**2,(a+2)**2,(a+3)**2];ans=(a+4)**2;break;
+   case 3:a=20+li*5;seq=[a,a-2,a-4,a-6];ans=a-8;break;
+   default:a=2+li;seq=[a,a*3,a*9,a*27];ans=a*81;
+  }
+  let o=makeOptions(ans,[ans+2,ans-2,ans+5]);
+  return {text:"Find the missing number:\n\n"+seq.join("  •  ")+"  •  ?",opts:o[0],correct:o[1]};
+ }
+ if(type==="math"){
+  let a,b,ans,text;
+  if(li===0){a=10+n;b=5+n%4;ans=a+b;text=a+" + "+b+" = ?"}
+  else if(li===1){a=6+n%8;b=3+n%5;ans=a*b;text=a+" × "+b+" = ?"}
+  else if(li===2){a=20+n*2;b=5+n%5;ans=a-b;text=a+" − "+b+" = ?"}
+  else if(li===3){b=2+n%8;ans=5+n;a=b*ans;text=a+" ÷ "+b+" = ?"}
+  else{a=8+n;b=3+n%5;let c=2+n%4;ans=a*b-c;text=a+" × "+b+" − "+c+" = ?"}
+  let o=makeOptions(ans,[ans+2,ans-3,ans+5]);
+  return {text,opts:o[0],correct:o[1]};
+ }
+}
+function start(level){
+ li=level;qi=0;correct=0;earned=0;locked=false;
+ show("play");
+ document.getElementById("lev").textContent=li+1;
+ document.getElementById("playtitle").textContent=games[gi].name;
+ document.getElementById("gameicon").textContent=games[gi].icon;
+ nextQuestion();
+}
+function nextQuestion(){
+ stop();locked=false;current=makeQuestion();
+ remaining=games[gi].type==="math"?20:25;
+ document.getElementById("qnum").textContent=(qi+1)+"/5";
+ document.getElementById("points").textContent=earned;
+ document.getElementById("message").textContent="";
+ document.getElementById("flasharea").innerHTML="";
+ document.getElementById("instruction").textContent="QUESTION "+(qi+1)+" OF 5";
+ if(games[gi].type==="memory"){
+  document.getElementById("question").textContent="MEMORIZE THESE!";
+  document.getElementById("flasharea").innerHTML=`<div class="flashbox"><div class="flashword">${current.memorize.join("　•　")}</div><p class="muted">Remember the order!</p></div>`;
+  document.getElementById("answers").innerHTML="";
+  updateTimer();timer=setInterval(tick,1000);
+  flashTimer=setTimeout(()=>{
+   if(locked)return;
+   document.getElementById("flasharea").innerHTML="";
+   document.getElementById("question").textContent=current.text;
+   renderAnswers();
+  },3500);
+ }else{
+  document.getElementById("question").textContent=current.text;
+  renderAnswers();updateTimer();timer=setInterval(tick,1000);
+ }
+}
+function renderAnswers(){
+ let box=document.getElementById("answers");box.innerHTML="";
+ current.opts.forEach((a,i)=>{
+  let b=document.createElement("button");b.className="answer";b.textContent=a;
+  b.onclick=()=>answer(i);box.appendChild(b);
+ });
+}
+function updateTimer(){
+ document.getElementById("time").textContent=remaining;
+ document.getElementById("timerfill").style.width=(remaining/(games[gi].type==="math"?20:25)*100)+"%";
+}
+function tick(){
+ remaining--;updateTimer();
+ if(remaining<=0){
+  stop();locked=true;
+  document.getElementById("message").textContent="TIME'S UP!";
+  setTimeout(afterAnswer,700);
+ }
+}
+function answer(i){
+ if(locked)return;
+ locked=true;stop();
+ let ok=i===current.correct;
+ document.querySelectorAll(".answer").forEach((b,j)=>{
+  b.disabled=true;
+  if(j===current.correct)b.classList.add("correct");
+  if(j===i&&!ok)b.classList.add("wrong");
+ });
+ if(ok){
+  correct++;let gained=100+remaining*4;earned+=gained;
+  document.getElementById("message").textContent="✓ CORRECT! +"+gained+" POINTS";
+ }else document.getElementById("message").textContent="Not quite! Keep going!";
+ document.getElementById("points").textContent=earned;
+ setTimeout(afterAnswer,900);
+}
+function afterAnswer(){
+ qi++;
+ if(qi<5)nextQuestion();
+ else finishLevel();
+}
+function finishLevel(){
+ stop();show("result");
+ let passed=correct>=3;
+ let stars=correct===5?3:correct>=4?2:correct>=3?1:0;
+ document.getElementById("resulticon").textContent=passed?"🏆":"💪";
+ document.getElementById("resulttitle").textContent=passed?"LEVEL COMPLETE!":"TRY AGAIN!";
+ document.getElementById("resultstars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+ document.getElementById("resultpoints").textContent=earned;
+ document.getElementById("resulttext").textContent=
+ correct+" out of 5 correct. "+(passed?"Next level unlocked!":"You need at least 3 correct answers to unlock the next level.");
+ if(passed){
+  total+=earned;
+  // FIX: progress stores the number of levels unlocked.
+  // Level 1 success unlocks Level 2, and so on.
+  progress[gi]=Math.max(progress[gi]||1,Math.min(6,li+2));
+ }
+ save();
+ let b=document.getElementById("nextbtn");
+ if(passed&&li<4){b.disabled=false;b.textContent="NEXT LEVEL →"}
+ else if(passed){b.disabled=true;b.textContent="GAME COMPLETED ✓"}
+ else{b.disabled=false;b.textContent="RETRY LEVEL ↻"}
+}
+function next(){
+ if(correct>=3&&li<4)start(li+1);
+ else if(correct>=3&&li===4)levels();
+ else start(li);
+}
+drawGames();save();
+</script>
+</body>
+</html>
